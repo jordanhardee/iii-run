@@ -1,7 +1,21 @@
 # Art and audio
 
-The current build draws everything in Canvas. No original Iji files are included.
+signal-v2.png is a new, AI-generated four-panel illustration for Channel 37. The title and scenes display individual quadrants through CSS. The runner, props, enemies and environments are drawn on Canvas.
 
-Future imports can go in sprites/, backgrounds/, music/ and sounds/ here. Reference them relative to the loading module using new URL(path, import.meta.url).
+The in-game runner is a hand-coded interpretation of Iji. The revised illustrations match the runner’s long brown hair and green top. The earlier concept sheet remains in signal.png. The 46 original WAV cues are synthesized locally using tools/render-sfx.mjs.
 
-Before publishing Iji resources, review the supplied Remar Games LEGAL.txt, include the applicable manual and music credits, and keep distribution free and ad-free. Keep the executable and GameMaker archive outside the web root.
+Local soundtrack from Daniel Remar’s *Iji*, Remar Games. Music by Chris Geehan and Dan Byrne McCullough except the title theme by Chris Geehan.
+
+| File | Title |
+|---|---|
+| mainmenu.mp3 | Men And You |
+| calm.mp3 | All That Can Wait |
+| relay.mp3 (originally sec1.mp3) | Kinda Green |
+| sec2.mp3 | 3 Cans Later |
+| sec3.mp3 | Welcome to the Party, Pal |
+| sec4.mp3 | For Stronger Bones |
+| sec5.mp3 | Seven Four |
+| tor.mp3 | Tor |
+| clear.mp3 | Level Clear |
+
+MP3s are ignored by Git. Before distributing original resources, review the supplied Remar Games LEGAL.txt and full manual and music credits. Keep distribution free and ad-free. Do not place the executable or GameMaker project inside the web root.

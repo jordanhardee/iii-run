@@ -3,3 +3,8 @@ node_modules/
 *.exe
 *.gmk
 .env*
+
+# Local soundtrack preview only
+/assets/relay.mp3
+
+/assets/*.mp3
