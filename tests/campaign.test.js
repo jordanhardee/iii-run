@@ -9,7 +9,7 @@ import '../src/world.js'
 import '../src/props.js'
 import '../src/runner.js'
 import '../src/render.js'
-const {levels,enter,step,draw}=globalThis.IIIRun
+const {campaign,stages,enter,step,draw}=globalThis.IIIRun
 const {activate,interactable,locked,spend,switchGun}=globalThis.IIIRun
 const routes=[
  [158,283,408,606,737,837,1032,1146,1278],
@@ -17,6 +17,8 @@ const routes=[
  [430,574,1005,1135],
  [85,163,697,770,885],
  [158,272,470,625,816,912,988,1151,1255,1369],
+ [315,568,1000,1196],
+ [269,527,1046,1278],
  [197,346]
 ]
 const canvas={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},save(){},restore(){},
@@ -28,8 +30,8 @@ function play(i,route,peace=false){
     const jump=w.ground && w.x>=route[n]
     if(jump) n++
     const action=interactable(w)
-    if(w.ground && ['lift','crack','rescue'].includes(action)) activate(w,action)
-    const stop=w.boss && w.x>=(peace?825:800)
+    if(w.ground && ['crack','rescue','relay','breaker'].includes(action)) activate(w,action)
+    const stop=!peace && w.boss && w.x>=800 || i===7 && w.x>=902 && !w.lifts[0].arrived
     step(w,stop?0:1,jump,1/120,!peace)
     if(t%240===0) draw(canvas,w)
     assert.ok(!w.death && !w.god)
@@ -37,9 +39,10 @@ function play(i,route,peace=false){
   assert.ok(w.won)
   return w
 }
-for(const [i,l] of levels.entries()){
+for(const [position,i] of campaign.entries()){
+  const l=stages[i]
   test(l.id+' can be cleared without losing a life',()=>{
-    const w=play(i,routes[i])
+    const w=play(i,routes[position])
     if(i===1) assert.ok(w.open)
     if(i===2) assert.ok(w.lifts.every(f=>f.arrived))
     if(i===3) assert.equal(w.saved.size,3)
@@ -47,7 +50,9 @@ for(const [i,l] of levels.entries()){
   })
 }
 test('guardian bypass can be reached without firing',()=>{
-  assert.ok(play(5,[197,346,490,580,696],true).peace)
+  const w=play(5,[197,346,490,580,696],true)
+  assert.ok(w.peace && w.standby && !w.boss)
+  assert.equal(w.disabledBreakers,3)
 })
 test('mandatory objectives lock the exit',()=>{
   for(const i of [1,3,5]) assert.ok(locked(enter(i)))
@@ -157,7 +162,7 @@ test('the rescue train waits for three shelters, then departs before results',()
   assert.ok(w.won)
 })
 
-for(const i of [0,3,4]) test('Ride, walk straight off and collect '+levels[i].poster[2],()=>{
+for(const i of [0,3,4]) test('Ride, walk straight off and collect '+stages[i].poster[2],()=>{
   const w=enter(i)
   const f=w.lifts[0]
   const [px,py]=w.level.poster
@@ -267,4 +272,63 @@ test('reflect live turret fire to cool the casting line for this sector only',()
   assert.ok(w.cooled)
   assert.equal(globalThis.IIIRun.ventPhase(w,0),0)
   assert.ok(!enter(4).cooled)
+})
+
+test('underworks lift responds only after the floor relay supplies power',()=>{
+  const w=enter(7)
+  const [lift]=w.lifts
+  Object.assign(w,{x:lift.x,y:lift.y})
+  for(let t=0;t<35;t++) step(w,0,false,1/120)
+  assert.equal(lift.progress,0)
+  assert.ok(locked(w))
+  ;[w.x,w.y]=w.level.relays[0]
+  activate(w,'relay')
+  assert.ok(w.linkedRelays.has(0) && locked(w))
+  Object.assign(w,{x:lift.x,y:lift.y})
+  for(let t=0;t<250;t++) step(w,0,false,1/120)
+  assert.ok(lift.arrived)
+})
+test('bulwarks block regular shots behind their closed armor',()=>{
+  const w=enter(8)
+  const gun=w.turrets[0]
+  function shoot(kind){
+    w.shots=[{x:gun.x,y:gun.y-13,life:1,vx:0,vy:0,gun:kind,damage:3}]
+    step(w,0,false,1/120)
+  }
+  shoot('pulse')
+  assert.equal(gun.hp,7)
+  shoot('return')
+  assert.equal(gun.hp,4)
+  gun.aim=Math.PI
+  shoot('pulse')
+  assert.equal(gun.hp,1)
+})
+test('hunter telegraphs its new position before blinking after a shot',()=>{
+  const w=enter(7)
+  const hunter=w.turrets[0]
+  Object.assign(w,{x:hunter.x-155,y:hunter.y})
+  hunter.timer=.02
+  for(let t=0;t<4;t++) step(w,0,false,1/120)
+  assert.equal(hunter.x,hunter.home)
+  assert.ok(hunter.destination>hunter.home)
+  const destination=hunter.destination
+  for(let t=0;t<63;t++) step(w,0,false,1/120)
+  assert.equal(hunter.x,destination)
+  assert.equal(hunter.destination,undefined)
+})
+
+test('the weapons test can be completed from the catwalk with a reflected shot',()=>{
+  const w=enter(8)
+  const [x,y,home]=w.level.range
+  Object.assign(w,{x,y})
+  assert.equal(interactable(w),'range')
+  activate(w,'range')
+  const target=w.turrets.find(unit=>unit.home===home)
+  for(let t=0;t<500&&!w.rangeCleared;t++){
+    const incoming=w.hostile.some(b=>b.source===target && Math.abs(w.x-b.x)<24 && Math.abs(w.y-12-b.y)<20)
+    step(w,0,false,1/120,false,true,incoming)
+  }
+  assert.ok(w.rangeCleared && !w.rangeArmed && w.shield)
+  assert.equal(w.score,750)
+  assert.equal(interactable(w),'')
 })

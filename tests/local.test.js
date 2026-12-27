@@ -111,7 +111,7 @@ test('admin, normal progression, logs and tunnel use the same stage loader',()=>
   frame(16)
   assert.ok(world.vy<0)
   key('KeyG')
-  assert.equal(choices.children.length,8)
+  assert.equal(choices.children.length,10)
   choices.children[0].onclick()
   assert.ok(world.god)
   choices.children[1].onclick()
@@ -128,7 +128,7 @@ test('admin, normal progression, logs and tunnel use the same stage loader',()=>
   get('#resume').onclick()
   ;[world.x,world.y]=world.level.tunnel
   key('ArrowDown')
-  assert.equal(choices.children.length,3)
+  assert.equal(choices.children.length,4)
   choices.children[1].onclick()
   assert.equal(world.level.id,'3-1')
   assert.equal(world.score,1200)
@@ -166,6 +166,13 @@ test('admin, normal progression, logs and tunnel use the same stage loader',()=>
   key('KeyR')
   assert.equal(world.score,2400)
   assert.equal(world.weapons.length,2)
+  ;[world.x,world.y]=world.level.station
+  frame(104)
+  assert.equal(get('#use').hidden,false)
+  assert.equal(get('#use').textContent,'C · Cyborg upgrades')
+  key('KeyC')
+  assert.equal(get('strong').textContent,'Cyborg station')
+  get('#resume').onclick()
   world.open=true
   world.x=world.level.finish
   world.y=world.level.roofs.at(-1)[1]
@@ -277,4 +284,27 @@ test('effects and music keep independent levels across reloads',()=>{
   const saved=load()
   assert.equal(saved.mix.music,0)
   assert.equal(saved.mix.effects,60)
+})
+
+test('a sustained burst starts one media stream and stops before another can play',()=>{
+  const starts=[],stops=[]
+  class Audio {
+    constructor(file){this.file=file}
+    play(){starts.push(this.file);return Promise.resolve()}
+    pause(){stops.push(this.file)}
+  }
+  const context=createContext({IIIRun:{},window:{},Audio,clearInterval})
+  runInContext(readFileSync('src/audio.js','utf8'),context)
+  const sound=context.IIIRun.sound
+  for(let shot=0;shot<120;shot++){
+    sound.continuous('tommy')
+    sound.play('tommy')
+  }
+  assert.deepEqual(starts,['./assets/continuous/tommy.wav'])
+  sound.continuous('pulse')
+  assert.deepEqual(stops,['./assets/continuous/tommy.wav'])
+  sound.setLevel('effects',0)
+  assert.deepEqual(stops,['./assets/continuous/tommy.wav','./assets/continuous/pulse.wav'])
+  sound.continuous('tommy')
+  assert.equal(starts.length,2)
 })

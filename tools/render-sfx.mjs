@@ -1,6 +1,6 @@
 // Render short, original, mono PCM clips. No packages or audio device needed.
 // Run from the project root with node tools/render-sfx.mjs.
-import {writeFileSync, mkdirSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 const rate=24000
 const out='assets/sfx'
 mkdirSync(out,{recursive:true})
@@ -45,9 +45,9 @@ function clip(name,duration,...layers){
 }
 const jump=clip('jump',.24,burst(265,1010,.225,.55,0,square),burst(515,1230,.15,.24,.055))
 const fire=clip('fire',.15,burst(1280,113,.14,.58,0,square),grit(.06,.45,.8))
-clip('tommy',.095,burst(540,87,.09,.45,0,square),grit(.07,.65,.72))
-clip('pulse',.32,burst(380,66,.3,.69,0,square),burst(910,112,.18,.43))
-clip('scatter',.24,grit(.23,1.4,.61),burst(270,57,.19,.72,0,square))
+const tommy=clip('tommy',.095,burst(540,87,.09,.45,0,square),grit(.07,.65,.72))
+const pulse=clip('pulse',.32,burst(380,66,.3,.69,0,square),burst(910,112,.18,.43))
+const scatter=clip('scatter',.24,grit(.23,1.4,.61),burst(270,57,.19,.72,0,square))
 const boom=clip('boom',.36,grit(.34,1.75,.34),burst(274,48,.34,.91,0,square),burst(711,108,.14,.4))
 clip('stomp',.26,burst(780,185,.12,.72),burst(335,920,.17,.65,.08,square))
 clip('step',.07,grit(.061,.29,.5),burst(217,94,.052,.16))
@@ -94,3 +94,26 @@ clip('train',2,...[196,247,294].map(f=>burst(f,f*.95,1.9,.27,0,square)),grit(1.8
 clip('lift',1.4,burst(77,194,1.39,.21,0,square),grit(1.3,.4,.22),burst(440,440,.22,.3,1.17))
 clip('vent',.56,grit(.54,.88,.42),burst(210,70,.44,.41))
 clip('ping',.1,burst(760,380,.087,.28),grit(.065,.43,.83))
+
+// Repeat existing shot samples as one seamless stream. The game starts
+// and stops one audio element for the whole burst.
+mkdirSync('assets/continuous',{recursive:true})
+for(const [name,shot,interval] of [
+  ['tommy',tommy,10/120],['fire',fire,.1],['pulse',pulse,.1],['scatter',scatter,.1]
+]){
+  const period=Math.round(rate*interval)
+  const length=period*16
+  const overlapped=new Float32Array(length)
+  for(let beat=0;beat<16;beat++){
+    shot.forEach((value,i)=>{
+      overlapped[(period*beat+i)%length]+=value*.75
+    })
+  }
+  const buffer=Buffer.alloc(44+length*2)
+  const template=readFileSync(out+'/'+name+'.wav')
+  template.copy(buffer,0,0,44)
+  buffer.writeUInt32LE(buffer.length-8,4)
+  buffer.writeUInt32LE(length*2,40)
+  overlapped.forEach((sample,i)=>buffer.writeInt16LE(Math.round(30000*Math.tanh(sample)),44+2*i))
+  writeFileSync('assets/continuous/'+name+'.wav',buffer)
+}

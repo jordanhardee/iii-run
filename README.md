@@ -1,6 +1,6 @@
 # III Run — Channel 37
 
-A browser platformer with six main stages and an optional train mission inspired by Daniel Remar’s *Iji*. A child on a distress channel keeps counting to thirty-six. Track the call through a military complex and choose how to silence the machine following it.
+A browser platformer with eight main stages and an optional train mission inspired by Daniel Remar’s *Iji*. A child on a distress channel keeps counting to thirty-six. Track the call through a military complex and choose how to silence the machine following it.
 
 Double-click **index.html**. Refresh with Command+R after edits. No server, build step or network is needed. Choose New game for the story, or Stage select to test a specific area.
 
@@ -28,23 +28,27 @@ Use Configure controls on the title or pause menu to change the eight gameplay b
 - The pistol fires straight, the scattergun fires three rounds in a fan, and the pulse cannon fires slower heavy rounds. Walk left from spawn in Sector 01 for the blue Tommy gun block.
 - Normal sector clears save the next stage with inventory and stats when browser storage is available. Admin and god-mode runs are practice only. They leave campaign progress and personal best times untouched. Normal runs record the fastest time per sector, visible in Stage select. Continue uses the last saved sector in the same browser and file location. Storage may be unavailable for local files or in private windows.
 
+When you enter range of a station, terminal or shelter, a blue prompt shows the current Use key above it. The prompt also works as a button.
+
 Five green shards grant a shield or ten seconds of rapid fire if shielded. Sweep a sector for an extra life. Sector exits restore one heart and all armor.
 
 Stand on a striped blue deck to ride it. C starts it immediately. You can turn, fire, jump and land back on the platform during the ride. When the edge turns green, walk right onto the landing. An empty deck waits briefly before returning. The optional routes lead to posters worth 750 points and a star in Stage select on normal runs when storage is available.
 
-Press P to balance music and effects separately. Select Test sound effects for a jump, shot and explosion with the music paused. The local WAV clips in assets/sfx/ can be rebuilt using `node tools/render-sfx.mjs`.
+Open **Sound test** from the title screen to listen to all 20 tracks in the supplied Iji soundtrack. Press P to balance music and effects separately. Select Test sound effects for a jump, shot and explosion with the music paused. The local WAV clips in assets/sfx/ and assets/continuous/ can be rebuilt using `node tools/render-sfx.mjs`.
 
 ## Campaign guide — spoilers
 
 | Stage | Route |
 |---|---|
 | Sector 01 Relay District | Follow the five green shards to earn a shield. The first two gaps have nets. Take off from the stripes at the third gap to reach the poster lift. The high brick path activates a bridge to the same balcony. |
-| Sector 02 Tasen Conduits | Descend to the shutter. The hidden blue grate right of the checkpoint offers a shortcut to Sector 04, Sector 05 or Sector 06. |
+| Sector 02 Tasen Conduits | Descend to the shutter. The hidden blue grate right of the checkpoint offers a shortcut to Sector 04, Sector 05, Sector 06 or Sector 08. |
 | Sector 03 Nanofield Lab | Stand on the first lift to reach the pulse cannon. Dash into a blue test shot for a shield. Ride the second lift up to armor. |
 | Sector 04 Tasen Refuge | Open the three shelters on the west balcony, concourse and high east balcony. Each lights a carriage. Reach the doors to send the train out. Backtrack on the ground if needed. |
 | Bonus Night Express | Choose the bonus route after Sector 04. Hold still on each orange tracker until the sights lock. Leave the red zone before the shot lands. Three disabled trackers award 1,500 points plus a 1,000-point bonus and a shield. Reach the engine to continue to the foundry. |
 | Sector 05 Komato Foundry | Watch for yellow warnings. Turrets lock onto a dotted line before firing. Jump away or dash through the shot. Take the overhead catwalks or time your jumps between pours. |
-| Sector 06 Tor’s Command Deck | Reflect the prism volley, jump the gold wave and leave the violet columns before impact. Each broken ring finishes its attack. For a peaceful route, climb to the upper console and connect both contacts. The ending reflects the shelters opened and how you handled the guardian. |
+| Sector 06 Signal Underworks | Power the floor relay. Take the lift or climb the catwalks to the upper relay. Hunters mark where they will blink after firing. |
+| Sector 07 Orbital Interception | Use the high catwalks to bypass the bulwarks. Shoot during their windup or reflect a shot through their closed armor. Activate the optional weapons test from the first high catwalk and return the marked shot for a shield and 750 points. |
+| Sector 08 Tor’s Command Deck | Break the three rings in combat or reach the three breakers in order without firing. Move out of the final sweep. The guardian stays on the deck in standby. |
 
 Boarding the train updates Continue to the start of Night Express. To skip the bonus after boarding, pause and choose Leave train. This restores your gear and score from before the attempt.
 
@@ -59,7 +63,7 @@ Run `node --test` with Node 22+ for simulated playthroughs, combat, controls, au
 
 ## Credits and hosting
 
-The story, artwork, layouts and gameplay implementation are new. The supplied *Iji* manual informed the mechanics. See [asset notes](assets/README.md) for music credits. Keep the local soundtrack out of public deployments pending licensing and credit review. For a static build use index.html, style.css, src/, levels/ and both assets/signal-v2.png and assets/sfx/ together. Without the MP3s the game uses a synthesized loop.
+The story, artwork, layouts and gameplay implementation are new. The supplied *Iji* manual informed the mechanics. See [asset notes](assets/README.md) for music credits. Keep the local soundtrack out of public deployments pending licensing and credit review. For a static build use index.html, style.css, src/, levels/ and assets/signal-v2.png, assets/sfx/ and assets/continuous/ together. Without the MP3s the game uses a synthesized loop.
 
 ## Design and playtesting
 

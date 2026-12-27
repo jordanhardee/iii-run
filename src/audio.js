@@ -30,6 +30,33 @@ const clips=new Set(
   'boom bump check checkpoint dash enemy equip fall fire fracture gameover heal hurt jump land lift link lock nano perfect pickup ping power pulse reflect rescue respawn scatter shard1 shard2 shard3 shard4 shard5 shieldbreak siren step stomp strike switch tommy train unlock upgrade vent wave win'.split(' ')
 )
 const voices=new Map()
+const bursts=new Map()
+const unavailableBursts=new Set()
+let burstName=''
+function continuous(name){
+  if(muted || !mix.effects || typeof Audio==='undefined' || unavailableBursts.has(name)) name=''
+  if(name===burstName) return
+  bursts.get(burstName)?.pause()
+  burstName=name
+  if(!name) return
+  let stream=bursts.get(name)
+  const failed=error=>{
+    if(error?.name==='AbortError') return
+    unavailableBursts.add(name)
+    if(burstName===name) continuous('')
+  }
+  try{
+    if(!stream){
+      stream=new Audio('./assets/continuous/'+name+'.wav')
+      stream.loop=true
+      stream.onerror=()=>failed()
+      bursts.set(name,stream)
+    }
+    stream.volume=gainFor(name)
+    stream.currentTime=0
+    stream.play().catch(failed)
+  } catch(error){failed(error)}
+}
 const mix={music:35,effects:80}
 try{
   const stored=JSON.parse(localStorage.getItem('iii-run.mix'))
@@ -42,6 +69,8 @@ function setLevel(key,value){
   mix[key]=Math.max(0,Math.min(100,value))
   if(track) track.volume=.6*mix.music/100
   for(const [name,pool] of voices) for(const audio of pool) audio.volume=gainFor(name)
+  for(const [name,stream] of bursts) stream.volume=gainFor(name)
+  if(!mix.effects) continuous('')
   try{localStorage.setItem('iii-run.mix',JSON.stringify(mix))}catch{}
 }
 function voice(name){
@@ -61,7 +90,7 @@ function voice(name){
   return player
 }
 function play(name){
-  if(muted || !mix.effects) return
+  if(muted || !mix.effects || name===burstName) return
   if(!clips.has(name) || typeof Audio==='undefined') return synth(name)
   const audio=voice(name)
   try{
@@ -113,9 +142,12 @@ function music(on){
   clearInterval(timer)
   if(!track || !on || muted) { track?.pause(); return }
   if(fallback) timer=setInterval(pulse,150)
-  else track.play().catch(()=>{
-    if(track.error && !fallback){ fallback=true; music(active) }
-  })
+  else {
+    const player=track
+    player.play().catch(()=>{
+      if(player===track && player.error && !fallback){ fallback=true; music(active) }
+    })
+  }
 }
 function loadTrack(){
   if(track) {
@@ -124,7 +156,7 @@ function loadTrack(){
   }
   fallback=false
   track=new Audio('./assets/'+song+'.mp3')
-  track.loop=true
+  track.loop=!['ending','gameover','lightstroke','darkstroke','doom'].includes(song)
   track.volume=.6*mix.music/100
   track.onerror=()=>{ fallback=true; music(active) }
 }
@@ -148,10 +180,11 @@ function unlock(on){
 function toggle(on){
   muted=!muted
   if(muted){
+    continuous('')
     for(const pool of voices.values()) for(const audio of pool) audio.pause()
   } else unlock(on)
   music(on)
   return muted
 }
-globalThis.IIIRun.sound={play,music,unlock,toggle,select,mix,setLevel}
+globalThis.IIIRun.sound={play,music,unlock,toggle,select,mix,setLevel,continuous}
 })()

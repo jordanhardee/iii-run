@@ -20,6 +20,14 @@ This review uses the game rules, layouts, interface copy and simulated playthrou
 
 **What felt unfinished?** Reporting zero rescued shelters after the first sector reads like a failed objective. Results now show local accomplishments and distinguish a first clear from a personal best. The revised art carries the same green shirt and long hair into the medical bay and title screen. The short sectors make a second playthrough easy, though the first run still ends quickly.
 
+## Campaign expansion review
+
+The original [Iji enemy guide](https://strategywiki.org/wiki/Iji/Enemies) shows why swapping a drone’s color would add little. The new hunter changes position after a readable warning. The bulwark asks the player to wait for an opening, reflect its shot, or take a higher path. Both have a purpose in the layout.
+
+The Underworks originally had a low power block that stopped a runner from walking off the upper relays. It now sits above that route. The first switch supplies power to the lift and the second opens the exit. That gives each switch a physical consequence.
+
+The guardian bypass used to stop the fight as soon as a small circuit puzzle ended. It now uses the same live attacks as the combat route across three progressively higher stations. The last breaker prompts one final telegraphed strike and leaves the guardian in standby. The original shutter still teaches circuit puzzles in the Conduits.
+
 ## What to watch in a blind playtest
 
 1. Stay quiet through the opening. Does the player notice the relay and try the high route on their own?

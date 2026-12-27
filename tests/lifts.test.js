@@ -6,13 +6,14 @@ import '../levels/campaign.js'
 import '../src/guardian.js'
 import '../src/systems.js'
 import '../src/world.js'
-const {levels,enter,step,interactable,activate}=globalThis.IIIRun
+const {stages,enter,step,interactable,activate}=globalThis.IIIRun
 const tick=(w,dir=0,jump=false,fire=false)=>step(w,dir,jump,1/120,fire)
-for(const [i,l] of levels.entries()) for(const [j,spec] of (l.lifts||[]).entries()){
+for(const [i,l] of stages.entries()) for(const [j,spec] of (l.lifts||[]).entries()){
   const tag=l.name+' / '+spec[4]
   test(tag+' supports a jumping, shooting rider and docks flush',()=>{
     const w=enter(i)
     const f=w.lifts[j]
+    if(f.needsPower) w.linkedRelays.add(0)
     // Start to the left, walk onto the pressure switch and release movement.
     Object.assign(w,{x:f.base-45,y:f.floor})
     while(w.x<f.base-8 && w.time<1) tick(w,1)
@@ -44,6 +45,7 @@ for(const [i,l] of levels.entries()) for(const [j,spec] of (l.lifts||[]).entries
   test(tag+' can launch immediately from the edge with Use',()=>{
     const w=enter(i)
     const f=w.lifts[j]
+    if(f.needsPower) w.linkedRelays.add(0)
     Object.assign(w,{x:f.base-29,y:f.floor})
     assert.equal(interactable(w),'lift')
     activate(w,'lift')

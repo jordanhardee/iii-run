@@ -12,6 +12,8 @@ const routes=[
  [430,574,1005,1135],
  [85,163,697,770,885],
  [158,272,470,625,816,912,988,1151,1255,1369],
+ [315,568,1000,1196],
+ [269,527,1046,1278],
  [197,346]
 ]
 function run(offset,peace){
@@ -48,14 +50,26 @@ function run(offset,peace){
   const up=code=>handlers.keyup({code})
   const tap=code=>{down(code);up(code)}
   const frame=()=>next(time+=1000/60)
-  for(let i=0;i<6;i++){
+  if(offset===0 && !peace){
+    el('#choices').children.find(b=>b.textContent==='Sound test').onclick()
+    for(let page=0;page<4;page++){
+      for(let index=0;index<5;index++) el('#choices').children[index].onclick()
+      el('#choices').children.find(b=>b.textContent==='Next page').onclick()
+    }
+    const selected=[...heard].filter(file=>file.endsWith('.mp3'))
+    assert.equal(selected.length,20)
+    const expected='secintro relay sec2 sec3 sec4 sec5 boss tor ending mainmenu clear darkstroke lightstroke calm dark sad asha gameover hero3d doom'
+    assert.deepEqual(selected.sort(),expected.split(' ').map(name=>'./assets/'+name+'.mp3').sort())
+    tap('Enter')
+  }
+  for(let i=0;i<8;i++){
     tap('Enter')
     for(let j=0;j<5&&el('#overlay')['data-mode']==='scene';j++)tap('Enter')
-    const route=i===5 && peace?[197,346,490,580,696]:routes[i]
+    const route=i===7 && peace?[197,346,490,580,696]:routes[i]
     assert.equal(world.level.number,'0'+(i+1))
-    let n=0,release=-1,stop=false
+    let n=0,release=-1,stop=false,liftWait=false
     down('KeyD')
-    if(!peace || i!==5) down('KeyX')
+    if(!peace || i!==7) down('KeyX')
     for(let t=0;t<1700&&!world.won;t++){
       if(t===release) up('Space')
       if(world.ground && world.x>=route[n]+offset){
@@ -63,17 +77,19 @@ function run(offset,peace){
         release=t+13
         n++
       }
-      if(!el('#use').hidden && /shelter|Crack/.test(el('#use').textContent)){
+      if(!el('#use').hidden && /shelter|Crack|Power relay|Switch off breaker/.test(el('#use').textContent)){
         tap('KeyC')
         if(el('#overlay')['data-mode']==='crack'){
-          const path=i===1?'UURRRDDRRDDRRRUU':'UURRRDDDDRRURUUURRDD'
+          const path='UURRRDDRRDDRRRUU'
           for(const a of path)tap({U:'ArrowUp',D:'ArrowDown',R:'ArrowRight'}[a])
           assert.ok(el('#overlay').hidden)
           if(!stop)down('KeyD')
           if(i!==5 || !peace)down('KeyX')
         }
       }
-      if(world.boss && world.x>=(peace?825:800) && !stop){up('KeyD');stop=true}
+      if(i===5 && world.x>=902 && !world.lifts[0].arrived && !liftWait){up('KeyD');liftWait=true}
+      if(liftWait && world.lifts[0].arrived){down('KeyD');liftWait=false}
+      if(!peace && world.boss && world.x>=800 && !stop){up('KeyD');stop=true}
       // React to the telegraph with a full jump, leaving the earlier
       // platform jumps at the requested timing offset.
       if(stop && world.ground && world.boss?.phase===1 && world.boss.timer<.4){
@@ -89,6 +105,7 @@ function run(offset,peace){
   }
   assert.equal(world.rescued,3)
   assert.equal(world.peace,peace)
+  if(peace) assert.ok(world.standby && world.disabledBreakers===3)
   assert.equal(el('#overlay')['data-mode'],'scene')
   tap('Enter')
   assert.equal(el('strong').textContent,'All clear')
