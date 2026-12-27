@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>III Run · Relay District</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1><i>III</i> RUN</h1>
+<span>01 &nbsp; / &nbsp; RELAY DISTRICT</span>
+<button id="pause" aria-label="Pause" title="Pause (P)">Ⅱ</button>
+<button id="reset" aria-label="Restart" title="Restart (R)">↻</button>
+</header>
+<section>
+<canvas width="480" height="270" aria-label="Rooftop platform game. Reach the green beacon."></canvas>
+<div id="hud">◆ <output></output></div>
+<div id="overlay" hidden><strong></strong><button id="resume"></button></div>
+</section>
+<footer><span><kbd>A</kbd> <kbd>D</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span></footer>
+<nav aria-label="Touch controls"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="Space">JUMP</button></nav>
+</main>
+</body>
+</html>

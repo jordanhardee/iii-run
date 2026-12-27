@@ -1,0 +1,21 @@
+* {box-sizing:border-box}
+body {margin:0;background:#0e0e16;color:#f6f5ff;min-height:100svh;display:grid;place-items:center;font: bold 14px monospace}
+main {width:min(94vw,1100px,150vh);padding:16px 0}
+header,footer,nav {display:flex;align-items:center;gap:10px}
+h1 {margin:0 auto 0 0;font:italic 1000 clamp(22px,4vw,40px) Arial;letter-spacing:-.06em}
+i,#hud {color:#c0ff57}
+header span {letter-spacing:.1em;font-size:clamp(9px,1.4vw,13px);margin-right:1vw}
+button,kbd {background:#22222e;border:1px solid #414150;border-radius:6px;color:white;font:inherit;padding:6px 9px}
+button {cursor:pointer;font-size:18px;min-width:38px;touch-action:none;user-select:none}
+button:hover,button:active {color:#c0ff57;border-color:currentColor}
+section {position:relative;margin:16px 0 22px;outline:1px solid #444157}
+canvas {display:block;width:100%;image-rendering:pixelated}
+#hud {position:absolute;top:4%;left:2.5%;background:#121121da;padding:.45em .8em;font-size:clamp(12px,2vw,19px)}
+output {color:white}
+#overlay:not([hidden]) {position:absolute;inset:0;background:#0c0925bc;display:grid;place-content:center;gap:16px;text-align:center;font-size:clamp(20px,4vw,44px)}
+footer {justify-content:center;gap:3vw;color:#aaa9c0}
+kbd {margin-right:4px;font-size:12px}
+nav {display:none}
+@media (pointer:coarse),(max-width:650px) {
+ footer {display:none} nav {display:flex} nav button {padding:16px 24px} nav button:last-child {margin-left:auto}
+}
